@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Supply Chain · Blips 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root{--bg:#f5f4f0;--s:#fff;--s2:#f0efe9;--s3:#e8e6df;--bd:#e0ded6;--bd2:#c8c6bc;--tx:#18170f;--tx2:#68665e;--tx3:#a09d95;--g:#2c5c0e;--gbg:#e6f4d6;--gm:#4a8c18;--gl:#bce098;--a:#7a4808;--abg:#fdf0d4;--am:#c07810;--al:#f8d888;--r:#901e1e;--rbg:#fce6e6;--rm:#d83030;--rl:#f4aaaa;--b:#0e4e9e;--bbg:#e2eefb;--bm:#2070d0;--bl:#a0c8f0;--rad:10px;--rads:6px;--sh:0 1px 3px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.04)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--tx);font-size:14px;line-height:1.6;min-height:100vh}
+button,input,textarea,select{font-family:'DM Sans',sans-serif}
+.shell{display:flex;min-height:100vh}
+/* SIDEBAR */
+.sb{width:224px;background:var(--s);border-right:1px solid var(--bd);position:fixed;top:0;left:0;bottom:0;display:flex;flex-direction:column;z-index:200;overflow-y:auto}
+.sb-logo{padding:16px 14px 12px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:10px}
+.sb-mark{width:30px;height:30px;background:var(--tx);border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sb-mark span{color:#fff;font-size:10px;font-weight:700;letter-spacing:.03em}
+.sb-brand .t{font-size:13px;font-weight:600;line-height:1.2}
+.sb-brand .s{font-size:11px;color:var(--tx3)}
+.sb-nav{padding:8px 6px;flex:1}
+.sb-sec{font-size:10px;font-weight:600;color:var(--tx3);letter-spacing:.1em;text-transform:uppercase;padding:10px 8px 4px}
+.sbi{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:var(--rads);cursor:pointer;font-size:13px;color:var(--tx2);transition:all .12s;margin-bottom:1px;border:none;background:none;width:100%;text-align:left}
+.sbi:hover{background:var(--s2);color:var(--tx)}
+.sbi.on{background:var(--tx);color:#fff}
+.sbi svg{width:14px;height:14px;flex-shrink:0;opacity:.6}
+.sbi.on svg{opacity:1}
+.sbi .cnt{margin-left:auto;font-size:10px;font-weight:600;background:var(--rbg);color:var(--r);padding:1px 6px;border-radius:99px;display:none}
+.sbi.on .cnt{background:rgba(255,255,255,.2);color:#fff}
+.sbi .cnt.vis{display:block}
+.sb-foot{padding:10px 12px;border-top:1px solid var(--bd);font-size:11px;color:var(--tx3)}
+.sb-foot strong{display:block;font-size:12px;color:var(--tx2);margin-bottom:1px}
+/* MAIN */
+.main{margin-left:224px;flex:1;display:flex;flex-direction:column}
+.topbar{background:var(--s);border-bottom:1px solid var(--bd);padding:0 22px;display:flex;align-items:center;justify-content:space-between;height:50px;position:sticky;top:0;z-index:100}
+.tb-l .ttl{font-size:15px;font-weight:600;line-height:1.2}
+.tb-l .sub{font-size:11px;color:var(--tx3)}
+.tb-r{display:flex;align-items:center;gap:7px}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:var(--rads);border:1px solid var(--bd2);background:var(--s);color:var(--tx2);font-size:12px;font-weight:500;cursor:pointer;transition:all .12s;line-height:1}
+.btn:hover{background:var(--s2);color:var(--tx)}
+.btn-dk{background:var(--tx);color:#fff;border-color:var(--tx)}
+.btn-dk:hover{background:#333}
+.content{padding:20px 22px;flex:1}
+.page{display:none}.page.on{display:block}
+/* KPI */
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:10px;margin-bottom:18px}
+.kpi{background:var(--s);border:1px solid var(--bd);border-radius:var(--rad);padding:14px 15px;box-shadow:var(--sh)}
+.kpi-lbl{font-size:10px;color:var(--tx3);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.kpi-val{font-size:26px;font-weight:600;line-height:1;margin-bottom:4px}
+.kpi-d{font-size:11px}
+.pos{color:var(--gm)}.neg{color:var(--rm)}.neu{color:var(--tx3)}
+/* BADGE */
+.badge{display:inline-flex;align-items:center;font-size:11px;font-weight:500;padding:2px 8px;border-radius:99px;white-space:nowrap;line-height:1.5}
+.b-ok{background:var(--gbg);color:var(--g)}.b-w{background:var(--abg);color:var(--a)}.b-cr{background:var(--rbg);color:var(--r)}.b-in{background:var(--bbg);color:var(--b)}.b-n{background:var(--s2);color:var(--tx2)}
+/* MONTH LIST */
+.card{background:var(--s);border:1px solid var(--bd);border-radius:var(--rad);box-shadow:var(--sh);overflow:hidden;margin-bottom:14px}
+.card-hdr{padding:14px 16px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between}
+.card-hdr-title{font-size:13px;font-weight:600}
+.card-hdr-sub{font-size:11px;color:var(--tx3);margin-top:1px}
+.yr-tabs{display:flex;gap:4px}
+.yr-tab{font-size:12px;padding:3px 10px;border-radius:var(--rads);border:1px solid var(--bd);background:transparent;color:var(--tx2);cursor:pointer}
+.yr-tab.on{background:var(--tx);color:#fff;border-color:var(--tx)}
+.month-list{padding:0 16px}
+.mrow{padding:12px 0;border-bottom:1px solid var(--bd);display:flex;flex-direction:column;gap:7px}
+.mrow:last-child{border-bottom:none}
+.mrow-top{display:flex;align-items:center;gap:10px}
+.mlbl{width:30px;font-size:13px;font-weight:600;color:var(--tx2);flex-shrink:0}
+.minfo{flex:1;min-width:0}
+.mdesc{font-size:11px;color:var(--tx2);margin-bottom:5px}
+.prog-wrap{height:8px;background:var(--s2);border-radius:99px;overflow:hidden;position:relative}
+.prog-fill{height:100%;border-radius:99px;transition:width .4s}
+.mpct{width:36px;text-align:right;font-size:13px;font-weight:600;flex-shrink:0}
+.medit{font-size:11px;padding:3px 9px;border-radius:var(--rads);border:1px solid var(--bd);background:var(--s);color:var(--tx2);cursor:pointer;flex-shrink:0}
+.medit:hover{background:var(--s2)}
+.planos-preview{padding-left:40px;display:flex;flex-direction:column;gap:2px}
+.pline{font-size:11px;color:var(--tx2);display:flex;align-items:center;gap:5px}
+.pdot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.pdot-ok{background:var(--gm)}.pdot-ab{background:var(--am)}.pdot-pe{background:var(--rm)}
+/* CHART */
+.chart-card{background:var(--s);border:1px solid var(--bd);border-radius:var(--rad);box-shadow:var(--sh);padding:15px 17px;margin-bottom:16px}
+.ch-hdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px}
+.ch-title{font-size:13px;font-weight:600}
+.ch-sub{font-size:11px;color:var(--tx3);margin-top:1px}
+.leg-row{display:flex;gap:12px;flex-wrap:wrap}
+.leg{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--tx2)}
+.leg-sq{width:9px;height:9px;border-radius:2px;flex-shrink:0}
+/* PILARES */
+.pilares{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.pilar{background:var(--s);border:1px solid var(--bd);border-radius:var(--rad);padding:14px 15px;box-shadow:var(--sh)}
+.pi-name{font-size:10px;color:var(--tx3);font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px}
+.pi-val{font-size:26px;font-weight:600;line-height:1;margin-bottom:2px}
+.pi-contrib{font-size:11px;color:var(--tx3)}
+.pi-bar{height:4px;background:var(--bd);border-radius:99px;margin-top:9px;overflow:hidden}
+.pi-fill{height:100%;border-radius:99px}
+.pi-delta{font-size:11px;margin-top:6px}
+/* SCALE */
+.scale{border-radius:var(--rad);overflow:hidden;border:1px solid var(--bd)}
+.scale-row{display:grid;grid-template-columns:88px 1fr;padding:9px 13px;border-bottom:1px solid var(--bd);font-size:13px}
+.scale-row:last-child{border-bottom:none}
+.sr-range{font-family:'DM Mono',monospace;font-size:12px;font-weight:600}
+.scale-row:nth-child(1){background:#e6f4d6}.scale-row:nth-child(2){background:#f0f7e0}.scale-row:nth-child(3){background:#fdf0d4}.scale-row:nth-child(4){background:#fde4cc}.scale-row:nth-child(5){background:#fce6e6}
+/* INDICADORES */
+.filter-bar{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.ftabs{display:flex;gap:3px;background:var(--s2);padding:3px;border-radius:var(--rads)}
+.ft{font-size:12px;font-weight:500;padding:4px 11px;border-radius:5px;border:none;background:transparent;color:var(--tx2);cursor:pointer;transition:all .12s;white-space:nowrap}
+.ft.on{background:var(--s);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.fr{margin-left:auto;display:flex;align-items:center;gap:6px}
+.msel{font-size:12px;padding:5px 9px;border-radius:var(--rads);border:1px solid var(--bd);background:var(--s);color:var(--tx);cursor:pointer;outline:none}
+.sec-lbl{font-size:10px;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:.08em;margin:16px 0 8px;display:flex;align-items:center;gap:8px}
+.sec-lbl::after{content:'';flex:1;height:1px;background:var(--bd)}
+.ind-card{background:var(--s);border:1px solid var(--bd);border-radius:var(--rad);box-shadow:var(--sh);overflow:hidden;margin-bottom:7px;transition:box-shadow .12s}
+.ind-card:hover{box-shadow:0 2px 8px rgba(0,0,0,.09)}
+.ind-card.below{border-left:3px solid var(--rm)}
+.ind-card.above{border-left:3px solid var(--gm)}
+.ind-card.partial{border-left:3px solid var(--am)}
+.ind-head{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:11px 15px;cursor:pointer;user-select:none}
+.ind-head:hover{background:var(--s2)}
+.ind-name{font-size:13px;font-weight:600;margin-bottom:3px}
+.ind-tags{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.ind-right{display:flex;align-items:center;gap:7px;flex-shrink:0}
+.chev{color:var(--tx3);font-size:14px;transition:transform .2s;line-height:1}
+.chev.open{transform:rotate(180deg)}
+.ind-body{display:none;padding:0 15px 15px;border-top:1px solid var(--bd)}
+.ind-body.open{display:block}
+/* COMPARE */
+.cmp3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:11px 0 13px}
+.cmpb{background:var(--s2);border-radius:var(--rads);padding:10px 12px;text-align:center}
+.cmp-lbl{font-size:10px;color:var(--tx3);font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
+.cmp-val{font-size:16px;font-weight:600;margin-bottom:3px}
+.cmp-ftr{font-size:10px;color:var(--tx3)}
+/* DIAG */
+.blk-t{font-size:10px;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:.08em;margin:12px 0 5px}
+.diag-box{background:var(--s2);border-radius:var(--rads);padding:10px 12px;font-size:13px;line-height:1.65;border-left:3px solid var(--bd2);margin-bottom:4px}
+.req-banner{background:var(--rbg);border:1px solid var(--rl);border-radius:var(--rads);padding:7px 11px;font-size:12px;color:var(--r);margin:8px 0;display:flex;align-items:center;gap:7px}
+/* STATUS */
+.status-row{display:flex;align-items:center;gap:8px;margin:10px 0 9px;flex-wrap:wrap}
+.st-lbl{font-size:10px;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:.07em}
+.st-opts{display:flex;gap:4px;flex-wrap:wrap}
+.sopt{font-size:11px;font-weight:500;padding:3px 10px;border-radius:99px;border:1.5px solid transparent;cursor:pointer;background:var(--s2);color:var(--tx2);transition:all .12s}
+.sopt:hover{border-color:var(--bd2)}
+.sopt.s-pe{background:var(--rbg);color:var(--r);border-color:var(--rm)}
+.sopt.s-an{background:var(--abg);color:var(--a);border-color:var(--am)}
+.sopt.s-co{background:var(--gbg);color:var(--g);border-color:var(--gm)}
+.sopt.s-mo{background:var(--bbg);color:var(--b);border-color:var(--bm)}
+/* ACOES */
+.acao-wrap{display:flex;flex-direction:column;gap:5px;margin-bottom:7px}
+.acao-item{display:grid;grid-template-columns:18px 1fr 24px;gap:6px;align-items:flex-start;background:var(--s2);border-radius:var(--rads);padding:7px 8px}
+.acao-item:focus-within{background:#fff;outline:1px solid var(--bd2);border-radius:var(--rads)}
+.acao-n{font-size:10px;font-weight:600;color:var(--tx3);padding-top:2px;font-family:'DM Mono',monospace}
+.acao-ta{font-size:12px;color:var(--tx);background:transparent;border:none;outline:none;resize:none;width:100%;line-height:1.5;min-height:32px}
+.acao-del{background:none;border:none;cursor:pointer;color:var(--tx3);font-size:14px;padding:2px;border-radius:3px}
+.acao-del:hover{color:var(--r);background:var(--rbg)}
+.add-ac{font-size:12px;color:var(--tx2);background:none;border:1px dashed var(--bd2);border-radius:var(--rads);padding:5px 11px;cursor:pointer;width:100%;text-align:left;margin-bottom:11px}
+.add-ac:hover{background:var(--s2)}
+/* FIELDS */
+.meta-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:11px}
+.fgrp{display:flex;flex-direction:column;gap:3px}
+.flbl{font-size:10px;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:.07em}
+.finp{font-size:13px;padding:6px 9px;border-radius:var(--rads);border:1px solid var(--bd);background:var(--s2);color:var(--tx);outline:none;transition:border .12s}
+.finp:focus{border-color:var(--bd2);background:#fff}
+/* HIST */
+.hist-entry{display:flex;gap:9px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--bd);font-size:12px}
+.hist-entry:last-child{border-bottom:none}
+.hist-time{font-family:'DM Mono',monospace;font-size:10px;color:var(--tx3);white-space:nowrap;min-width:84px;padding-top:1px}
+.hist-text{color:var(--tx2);line-height:1.5}
+.hist-empty{font-size:12px;color:var(--tx3);font-style:italic;padding:5px 0}
+/* CFOOT */
+.cfoot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-top:10px;border-top:1px solid var(--bd);margin-top:4px}
+.cfoot-note{font-size:11px;color:var(--tx3)}
+/* TOAST */
+.toast{position:fixed;bottom:18px;right:18px;background:var(--tx);color:#fff;padding:9px 15px;border-radius:var(--rads);font-size:12px;font-weight:500;box-shadow:0 4px 16px rgba(0,0,0,.22);z-index:9999;opacity:0;transform:translateY(6px);transition:all .2s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+@media(max-width:768px){.sb{width:100%;position:relative}.main{margin-left:0}.pilares{grid-template-columns:1fr}.cmp3{grid-template-columns:1fr}.meta-fields{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="sb">
+  <div class="sb-logo">
+    <div class="sb-mark"><span>SC</span></div>
+    <div class="sb-brand"><div class="t">Supply Chain</div><div class="s">Blips · 2026</div></div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-sec">Visão Geral</div>
+    <button class="sbi on" onclick="nav('icp',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>ICP & Pilares
+    </button>
+    <div class="sb-sec">Indicadores por Área</div>
+    <button class="sbi" id="nb-hub" onclick="nav('hub',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+      Hub de Serviços<span class="cnt" id="cnt-hub">0</span>
+    </button>
+    <button class="sbi" id="nb-estoques" onclick="nav('estoques',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+      Gestão de Estoques<span class="cnt" id="cnt-estoques">0</span>
+    </button>
+    <button class="sbi" id="nb-full" onclick="nav('full',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+      Logística FULL<span class="cnt" id="cnt-full">0</span>
+    </button>
+    <button class="sbi" id="nb-supr" onclick="nav('supr',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+      Log. Suprimentos<span class="cnt" id="cnt-supr">0</span>
+    </button>
+    <button class="sbi" id="nb-tec" onclick="nav('tec',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Op. Técnicas<span class="cnt" id="cnt-tec">0</span>
+    </button>
+    <button class="sbi" id="nb-imp" onclick="nav('imp',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="8 17 12 21 16 17"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.88 18.09A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.29"/></svg>
+      Importação<span class="cnt" id="cnt-imp">0</span>
+    </button>
+  </nav>
+  <div class="sb-foot"><strong>Alan Guerra</strong>Gestor Supply Chain</div>
+</aside>
+
+<main class="main">
+  <!-- ICP PAGE -->
+  <div id="page-icp" class="page on">
+    <div class="topbar">
+      <div class="tb-l"><div class="ttl">ICP & Pilares</div><div class="sub">Índice de Performance do Supply Chain · Coluna K — ICP-SC</div></div>
+      <div class="tb-r">
+        <select class="msel" id="icpMonSel" onchange="renderIcpPage()">
+          <option value="jan">Janeiro</option><option value="fev">Fevereiro</option>
+          <option value="mar">Março</option><option value="abr" selected>Abril</option>
+        </select>
+      </div>
+    </div>
+    <div class="content">
+      <div class="kpi-row" id="icp-kpis"></div>
+      <div class="pilares" id="icp-pilares"></div>
+      <!-- Chart evolucao -->
+      <div class="chart-card">
+        <div class="ch-hdr">
+          <div><div class="ch-title">Evolução do ICP — Jan a Abr/2026</div><div class="ch-sub">Score ponderado: Vel.×0,4 + Disp.×0,4 + Efic.×0,2 (col. K · ICP-SC)</div></div>
+          <div class="leg-row"><span class="leg"><span class="leg-sq" style="background:#2878d8"></span>ICP Real</span><span class="leg"><span class="leg-sq" style="background:#d83030;opacity:.7"></span>Meta 1ºTri (70)</span><span class="leg"><span class="leg-sq" style="background:#e87000;opacity:.7"></span>Meta 2ºTri (75)</span></div>
+        </div>
+        <div style="position:relative;height:210px"><canvas id="icpChart" role="img" aria-label="Evolução ICP: Jan 65, Fev 77, Mar 75, Abr 72">Jan 65 | Fev 77 | Mar 75 | Abr 72</canvas></div>
+      </div>
+      <!-- Metas mensais (visão imagem referência) -->
+      <div class="card">
+        <div class="card-hdr">
+          <div><div class="card-hdr-title">Metas mensais de ICP</div><div class="card-hdr-sub">Responsável: Alan Guerra · 01/01/2026 – 31/12/2026</div></div>
+          <div class="yr-tabs"><button class="yr-tab on">2026</button></div>
+        </div>
+        <div class="month-list" id="icp-month-list"></div>
+      </div>
+      <!-- Pilar deltas chart -->
+      <div class="chart-card">
+        <div class="ch-hdr"><div><div class="ch-title">Variação dos Pilares — último mês</div><div class="ch-sub" id="pilar-chart-sub">Mar → Abr</div></div></div>
+        <div style="position:relative;height:170px"><canvas id="pilarChart" role="img" aria-label="Comparativo pilares mês anterior vs atual">Velocidade, Disponibilidade, Eficiência</canvas></div>
+      </div>
+      <!-- Plano ICP -->
+      <div id="icp-plano-wrap"></div>
+      <!-- Escala -->
+      <div style="font-size:10px;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:.08em;margin:20px 0 8px">Tabela de interpretação</div>
+      <div class="scale">
+        <div class="scale-row"><span class="sr-range">90–100</span><span>Operação de alto desempenho</span></div>
+        <div class="scale-row"><span class="sr-range">80–89</span><span>Operação saudável e controlada</span></div>
+        <div class="scale-row"><span class="sr-range">70–79</span><span>Atenção — ajustes necessários</span></div>
+        <div class="scale-row"><span class="sr-range">60–69</span><span>Risco operacional relevante</span></div>
+        <div class="scale-row"><span class="sr-range">&lt; 60</span><span>Situação crítica — intervenção executiva</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AREA PAGES (hub, estoques, full, supr, tec, imp) -->
+  <div id="page-hub" class="page"><div class="topbar"><div class="tb-l"><div class="ttl">Hub de Serviços</div><div class="sub">Indicadores e planos de ação mensais</div></div><div class="tb-r"><span id="badge-hub"></span></div></div><div class="content" id="content-hub"></div></div>
+  <div id="page-estoques" class="page"><div class="topbar"><div class="tb-l"><div class="ttl">Gestão de Estoques</div><div class="sub">Indicadores e planos de ação mensais</div></div><div class="tb-r"><span id="badge-estoques"></span></div></div><div class="content" id="content-estoques"></div></div>
+  <div id="page-full" class="page"><div class="topbar"><div class="tb-l"><div class="ttl">Logística FULL</div><div class="sub">Indicadores e planos de ação mensais</div></div><div class="tb-r"><span id="badge-full"></span></div></div><div class="content" id="content-full"></div></div>
+  <div id="page-supr" class="page"><div class="topbar"><div class="tb-l"><div class="ttl">Logística Suprimentos</div><div class="sub">Indicadores e planos de ação mensais</div></div><div class="tb-r"><span id="badge-supr"></span></div></div><div class="content" id="content-supr"></div></div>
+  <div id="page-tec" class="page"><div class="topbar"><div class="tb-l"><div class="ttl">Operações Técnicas</div><div class="sub">Indicadores e planos de ação mensais</div></div><div class="tb-r"><span id="badge-tec"></span></div></div><div class="content" id="content-tec"></div></div>
+  <div id="page-imp" class="page"><div class="topbar"><div class="tb-l"><div class="ttl">Importação</div><div class="sub">Indicadores em configuração</div></div></div><div class="content"><div class="badge b-n" style="font-size:13px;padding:8px 14px">Indicadores desta área ainda não foram configurados na planilha</div></div></div>
+</main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// FONTE DE DADOS — ICP coluna K da aba ICP-SC
+// Pilar scores (raw) e ICP ponderado (col K = soma das contribuições)
+// ═══════════════════════════════════════════════════════
+const ICP = {
+  jan:{vel:80,disp:47,esc:70,icp:65,meta:70,  velK:32,dispK:19,escK:14},
+  fev:{vel:87,disp:60,esc:90,icp:77,meta:70,  velK:35,dispK:24,escK:18},
+  mar:{vel:93,disp:60,esc:70,icp:75,meta:70,  velK:37,dispK:24,escK:14},
+  abr:{vel:84,disp:62.5,esc:70,icp:72,meta:75,velK:33,dispK:25,escK:14},
+};
+const MES_LABELS = {jan:'Jan',fev:'Fev',mar:'Mar',abr:'Abr',mai:'Mai',jun:'Jun',jul:'Jul',ago:'Ago',set:'Set',out:'Out',nov:'Nov',dez:'Dez'};
+const MES_FULL = {jan:'Janeiro',fev:'Fevereiro',mar:'Março',abr:'Abril',mai:'Maio',jun:'Junho',jul:'Julho',ago:'Agosto',set:'Setembro',out:'Outubro',nov:'Novembro',dez:'Dezembro'};
+const MES_ORDER = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const STATUS_L = {pe:'Pendente',an:'Em andamento',co:'Concluído',mo:'Monitorando'};
+const STATUS_C = {pe:'b-cr',an:'b-w',co:'b-ok',mo:'b-in'};
+const PESO = {vel:0.4,disp:0.4,esc:0.2};
+
+// ═══════════════════════════════════════════════════════
+// INDICADORES — todos os dados da planilha Metas 2026
+// score = score ICP do indicador (col K referência)
+// fator: '>=' maior=melhor, '<=' menor=melhor
+// ═══════════════════════════════════════════════════════
+const INDS = [
+  // HUB DE SERVIÇOS
+  {id:'hub_agend',area:'hub',nome:'Agendamento Serviços (%)',pilar:'vel',fator:'>=',
+   metas:{q1:'95%',q2:'95%'},
+   hist:{jan:{real:'93,70%',score:80},fev:{real:'80,14%',score:40},mar:{real:'99,00%',score:100},abr:{real:'96,00%',score:100}}},
+  {id:'hub_csat',area:'hub',nome:'CSAT de Atendimento',pilar:'vel',fator:'>=',
+   metas:{q1:'9,00',q2:'4,50'},
+   hist:{jan:{real:'9,43',score:100},fev:{real:'9,43',score:100},mar:{real:'9,34',score:100},abr:{real:'4,78',score:100}}},
+  {id:'hub_reag',area:'hub',nome:'Reagendamentos (%)',pilar:'vel',fator:'<=',
+   metas:{q1:'5%',q2:'5%'},
+   hist:{jan:{real:'1,46%',score:100},fev:{real:'—',score:null},mar:{real:'3,32%',score:100},abr:{real:'5,64%',score:60}}},
+  {id:'hub_cob',area:'hub',nome:'Cobertura Técnica Nacional (%)',pilar:'disp',fator:'>=',
+   metas:{q1:'93%',q2:'—'},
+   hist:{jan:{real:'93,00%',score:100},fev:{real:'94,00%',score:100},mar:{real:'94,00%',score:100},abr:{real:'—',score:null}}},
+  {id:'hub_custo',area:'hub',nome:'Custo Médio por Atendimento (R$)',pilar:'esc',fator:'<=',
+   metas:{q1:'R$ 900',q2:'—'},
+   hist:{jan:{real:'R$ 905,70',score:80},fev:{real:'R$ 914,30',score:80},mar:{real:'R$ 925,50',score:40},abr:{real:'—',score:null}}},
+  {id:'hub_sla',area:'hub',nome:'SLA de Atendimento (dias)',pilar:'vel',fator:'<=',
+   metas:{q1:'7',q2:'7'},
+   hist:{jan:{real:'8',score:60},fev:{real:'10',score:40},mar:{real:'11',score:40},abr:{real:'7,2',score:80}}},
+  {id:'hub_os',area:'hub',nome:'Validação de OS (%)',pilar:'vel',fator:'>=',
+   metas:{q1:'95%',q2:'95%'},
+   hist:{jan:{real:'97,66%',score:100},fev:{real:'99,67%',score:100},mar:{real:'99,00%',score:100},abr:{real:'84,00%',score:40}}},
+  {id:'hub_notas',area:'hub',nome:'Notas validadas para pagamento (%)',pilar:'vel',fator:'>=',
+   metas:{q1:'98%',q2:'—'},
+   hist:{jan:{real:'99,16%',score:100},fev:{real:'97,00%',score:80},mar:{real:'100,00%',score:100},abr:{real:'—',score:null}}},
+  {id:'hub_retrab',area:'hub',nome:'Taxa de Retrabalho (%)',pilar:'vel',fator:'<=',
+   metas:{q1:'5%',q2:'5%'},
+   hist:{jan:{real:'19,40%',score:40},fev:{real:'29,79%',score:40},mar:{real:'15,00%',score:40},abr:{real:'16,00%',score:40}}},
+  // GESTÃO DE ESTOQUES
+  {id:'est_acur',area:'estoques',nome:'Acuracidade de Estoque (%)',pilar:'disp',fator:'>=',
+   metas:{q1:'95%',q2:'70%'},
+   hist:{jan:{real:'37,47%',score:40},fev:{real:'66,82%',score:40},mar:{real:'53,00%',score:40},abr:{real:'51,00%',score:40}}},
+  {id:'est_cob',area:'estoques',nome:'Cobertura de Estoque (%)',pilar:'disp',fator:'>=',
+   metas:{q1:'85%',q2:'85%'},
+   hist:{jan:{real:'3,77%',score:40},fev:{real:'22,00%',score:40},mar:{real:'13,00%',score:40},abr:{real:'18,00%',score:40}}},
+  {id:'est_parado',area:'estoques',nome:'Estoque Parado / Obsoleto (%)',pilar:'disp',fator:'<=',
+   metas:{q1:'10%',q2:'10%'},
+   hist:{jan:{real:'36,84%',score:40},fev:{real:'71,60%',score:40},mar:{real:'45,00%',score:40},abr:{real:'42,00%',score:40}}},
+  {id:'est_inv',area:'estoques',nome:"Inventário Rotativo (SKU's)",pilar:'disp',fator:'>=',
+   metas:{q1:'100%',q2:'100%'},
+   hist:{jan:{real:'85,00%',score:40},fev:{real:'90,77%',score:60},mar:{real:'36,00%',score:40},abr:{real:'100,00%',score:100}}},
+  {id:'est_rupt',area:'estoques',nome:'Ruptura de Estoque (%)',pilar:'disp',fator:'<=',
+   metas:{q1:'20%',q2:'20%'},
+   hist:{jan:{real:'47,00%',score:40},fev:{real:'26,11%',score:40},mar:{real:'59,00%',score:40},abr:{real:'41,00%',score:40}}},
+  {id:'est_fat_t',area:'estoques',nome:'Tempo Méd. Faturamento Máquinas (hr)',pilar:'vel',fator:'<=',
+   metas:{q1:'—',q2:'04:00'},
+   hist:{jan:{real:'—',score:null},fev:{real:'—',score:null},mar:{real:'—',score:null},abr:{real:'04:20',score:80}}},
+  {id:'est_fat_e',area:'estoques',nome:'Taxa de Erro Faturamento (%)',pilar:'vel',fator:'<=',
+   metas:{q1:'—',q2:'3%'},
+   hist:{jan:{real:'—',score:null},fev:{real:'—',score:null},mar:{real:'—',score:null},abr:{real:'3,13%',score:80}}},
+  {id:'est_auto',area:'estoques',nome:'Índice de Automação do Faturamento (%)',pilar:'esc',fator:'>=',
+   metas:{q1:'—',q2:'30%'},
+   hist:{jan:{real:'—',score:null},fev:{real:'—',score:null},mar:{real:'—',score:null},abr:{real:'5,34%',score:40}}},
+  // LOG FULL
+  {id:'full_receb',area:'full',nome:'Recebimento Importação (%)',pilar:'vel',fator:'>=',
+   metas:{q1:'90%',q2:'90%'},
+   hist:{jan:{real:'100,00%',score:100},fev:{real:'100,00%',score:100},mar:{real:'100,00%',score:100},abr:{real:'70,00%',score:40}}},
+  {id:'full_exped',area:'full',nome:'Expedição Máquinas (%)',pilar:'vel',fator:'>=',
+   metas:{q1:'98%',q2:'98%'},
+   hist:{jan:{real:'100,00%',score:100},fev:{real:'100,00%',score:100},mar:{real:'100,00%',score:100},abr:{real:'100,00%',score:100}}},
+  {id:'full_sla',area:'full',nome:'SLA Recebimento (dias)',pilar:'vel',fator:'<=',
+   metas:{q1:'3',q2:'3'},
+   hist:{jan:{real:'40',score:40},fev:{real:'1,5',score:100},mar:{real:'1,15',score:100},abr:{real:'1,56',score:100}}},
+  {id:'full_erro',area:'full',nome:'Erro Expedição FULL (%)',pilar:'vel',fator:'<=',
+   metas:{q1:'2%',q2:'3%'},
+   hist:{jan:{real:'1,45%',score:100},fev:{real:'1,97%',score:100},mar:{real:'0,33%',score:100},abr:{real:'0,00%',score:100}}},
+  {id:'full_entrega',area:'full',nome:'Entregas no Prazo (%)',pilar:'vel',fator:'>=',
+   metas:{q1:'80%',q2:'80%'},
+   hist:{jan:{real:'88,40%',score:100},fev:{real:'80,80%',score:100},mar:{real:'88,60%',score:100},abr:{real:'83,20%',score:100}}},
+  // LOG SUPRIMENTOS
+  {id:'supr_exped',area:'supr',nome:'Expedição Peças e Suprimentos (%)',pilar:'vel',fator:'>=',
+   metas:{q1:'98%',q2:'98%'},
+   hist:{jan:{real:'97,00%',score:80},fev:{real:'100,00%',score:100},mar:{real:'100,00%',score:100},abr:{real:'100,00%',score:100}}},
+  {id:'supr_erro',area:'supr',nome:'Erro Expedição Suprimentos (%)',pilar:'vel',fator:'<=',
+   metas:{q1:'2%',q2:'3%'},
+   hist:{jan:{real:'0,80%',score:100},fev:{real:'0,13%',score:100},mar:{real:'0,01%',score:100},abr:{real:'0,00%',score:100}}},
+  {id:'supr_acur',area:'supr',nome:'Acuracidade de Estoque (%)',pilar:'disp',fator:'>=',
+   metas:{q1:'95%',q2:'70%'},
+   hist:{jan:{real:'21,98%',score:40},fev:{real:'70,93%',score:40},mar:{real:'70,00%',score:40},abr:{real:'50,00%',score:40}}},
+  // OPERAÇÕES TÉCNICAS
+  {id:'tec_remanuf',area:'tec',nome:'Liberação Remanufatura (%)',pilar:'disp',fator:'>=',
+   metas:{q1:'120%',q2:'120%'},
+   hist:{jan:{real:'42,00%',score:40},fev:{real:'190,5%',score:100},mar:{real:'121,70%',score:100},abr:{real:'290,48%',score:100}}},
+  {id:'tec_quar',area:'tec',nome:'Liberação Quarentena (Qtd)',pilar:'disp',fator:'>=',
+   metas:{q1:'420',q2:'520'},
+   hist:{jan:{real:'360',score:40},fev:{real:'417',score:80},mar:{real:'564',score:100},abr:{real:'563',score:100}}},
+  {id:'tec_sla',area:'tec',nome:'SLA Manut. Cliente (dias)',pilar:'vel',fator:'<=',
+   metas:{q1:'10',q2:'10'},
+   hist:{jan:{real:'15',score:40},fev:{real:'8',score:100},mar:{real:'9',score:100},abr:{real:'4',score:100}}},
+  {id:'tec_tms',area:'tec',nome:'TMS Produção/Máquina (Hora)',pilar:'esc',fator:'<=',
+   metas:{q1:'07:00',q2:'06:00'},
+   hist:{jan:{real:'08:00',score:60},fev:{real:'06:45',score:100},mar:{real:'05:52',score:100},abr:{real:'04:42',score:100}}},
+  {id:'tec_teste',area:'tec',nome:'Teste Peças (%)',pilar:'vel',fator:'>=',
+   metas:{q1:'150%',q2:'230%'},
+   hist:{jan:{real:'0,00%',score:40},fev:{real:'493,3%',score:100},mar:{real:'576,00%',score:100},abr:{real:'1147,37%',score:100}}},
+];
+
+const AREA_NAMES = {hub:'Hub de Serviços',estoques:'Gestão de Estoques',full:'Logística FULL',supr:'Log. Suprimentos',tec:'Op. Técnicas',imp:'Importação'};
+
+// ═══════════════════════════════════════════════════════ 
+// STORAGE
+// ═══════════════════════════════════════════════════════
+const SK = 'blips_sc26_v2';
+function load(){try{return JSON.parse(localStorage.getItem(SK))||{};}catch{return {};}}
+function save(d){try{localStorage.setItem(SK,JSON.stringify(d));}catch{}}
+function getPlano(id,mes){const s=load();return s[id+'_'+mes]||{acoes:[],responsavel:'',prazo:'',status:'pe',hist:[]};}
+function savePlano(id,mes,d){const s=load();s[id+'_'+mes]=d;save(s);}
+
+// ═══════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════
+function getMeta(ind,mes){
+  const q1=['jan','fev','mar'],q2=['abr','mai','jun'],q3=['jul','ago','set'],q4=['out','nov','dez'];
+  if(q1.includes(mes))return ind.metas.q1||'—';
+  if(q2.includes(mes))return ind.metas.q2||ind.metas.q1||'—';
+  return '—';
+}
+function isBelow(score){return score!==null && score<100;}
+function isCritical(score){return score!==null && score<=60;}
+function isPartial(score){return score!==null && score>60 && score<100;}
+function scoreClass(score){if(score===null)return 'b-n';if(score>=100)return 'b-ok';if(score>=80)return 'b-ok';if(score>=60)return 'b-w';return 'b-cr';}
+function pctFill(icp,meta){return Math.min(100,(icp/meta)*100);}
+function fillColor(pct){if(pct>=100)return '#4a8c18';if(pct>=80)return '#c07810';return '#d83030';}
+function interpLabel(icp){if(icp>=90)return{txt:'Alto desempenho',cls:'b-ok'};if(icp>=80)return{txt:'Operação saudável',cls:'b-ok'};if(icp>=70)return{txt:'Atenção',cls:'b-w'};if(icp>=60)return{txt:'Risco operacional',cls:'b-cr'};return{txt:'Situação crítica',cls:'b-cr'};}
+function prevMes(mes){const i=MES_ORDER.indexOf(mes);return i>0?MES_ORDER[i-1]:null;}
+function fmt(d){return new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400);}
+
+// ═══════════════════════════════════════════════════════
+// NAV
+// ═══════════════════════════════════════════════════════
+function nav(page,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.sbi').forEach(b=>b.classList.remove('on'));
+  document.getElementById('page-'+page).classList.add('on');
+  el.classList.add('on');
+  if(page!=='icp')renderAreaPage(page);
+}
+
+// ═══════════════════════════════════════════════════════
+// ICP PAGE
+// ═══════════════════════════════════════════════════════
+let icpChartInst=null, pilarChartInst=null;
+
+function renderIcpPage(){
+  const mes=document.getElementById('icpMonSel').value;
+  const d=ICP[mes];
+  const pm=prevMes(mes);
+  const prev=pm?ICP[pm]:null;
+  const delta=prev?d.icp-prev.icp:null;
+  const interp=interpLabel(d.icp);
+
+  // KPIs
+  const deltaHtml=delta!==null
+    ?`<span class="${delta>=0?'pos':'neg'}">${delta>=0?'▲ +':'▼ '}${Math.abs(delta)} pts vs ${MES_LABELS[pm]||''}</span>`
+    :`<span class="neu">—</span>`;
+  const metaStatus=d.icp>=d.meta?`<span class="pos">Acima da meta (${d.meta})</span>`:`<span class="neg">Abaixo da meta (${d.meta})</span>`;
+
+  document.getElementById('icp-kpis').innerHTML=`
+    <div class="kpi"><div class="kpi-lbl">ICP ${MES_LABELS[mes]}</div><div class="kpi-val">${d.icp}</div><div class="kpi-d">${deltaHtml}</div></div>
+    <div class="kpi"><div class="kpi-lbl">Meta do trimestre</div><div class="kpi-val">${d.meta}</div><div class="kpi-d">${metaStatus}</div></div>
+    <div class="kpi"><div class="kpi-lbl">Interpretação</div><div style="margin-top:5px"><span class="badge ${interp.cls}">${interp.txt}</span></div><div class="kpi-d neu" style="margin-top:6px">Faixa ${d.icp>=90?'90–100':d.icp>=80?'80–89':d.icp>=70?'70–79':d.icp>=60?'60–69':'< 60'}</div></div>
+    <div class="kpi"><div class="kpi-lbl">Velocidade (K)</div><div class="kpi-val">${d.velK}</div><div class="kpi-d neu">×0,4 → ${d.vel} raw</div></div>
+    <div class="kpi"><div class="kpi-lbl">Disponibilidade (K)</div><div class="kpi-val">${d.dispK}</div><div class="kpi-d neu">×0,4 → ${d.disp} raw</div></div>
+    <div class="kpi"><div class="kpi-lbl">Eficiência (K)</div><div class="kpi-val">${d.escK}</div><div class="kpi-d neu">×0,2 → ${d.esc} raw</div></div>`;
+
+  // Pilares
+  const pilaresData=[
+    {name:'Velocidade & Confiabilidade',key:'vel',kkey:'velK',peso:'40%',color:'#2878d8'},
+    {name:'Disponibilidade & Cobertura',key:'disp',kkey:'dispK',peso:'40%',color:'#1d9e75'},
+    {name:'Escalabilidade & Eficiência',key:'esc',kkey:'escK',peso:'20%',color:'#c07810'},
+  ];
+  document.getElementById('icp-pilares').innerHTML=pilaresData.map(p=>{
+    const val=d[p.key],kval=d[p.kkey];
+    const prevVal=prev?prev[p.key]:null;
+    const dt=prevVal!==null?`<span class="${(val-prevVal)>=0?'pos':'neg'}">${(val-prevVal)>=0?'▲ +':'▼ '}${Math.abs(val-prevVal)} pts vs ${MES_LABELS[pm]||''}</span>`:`<span class="neu">—</span>`;
+    return`<div class="pilar">
+      <div class="pi-name">${p.name}</div>
+      <div class="pi-val" style="color:${p.color}">${kval} <span style="font-size:14px;color:var(--tx3)">pts</span></div>
+      <div class="pi-contrib">Peso ${p.peso} · score raw: ${val}</div>
+      <div class="pi-bar"><div class="pi-fill" style="width:${Math.min(val,100)}%;background:${p.color}"></div></div>
+      <div class="pi-delta">${dt}</div>
+    </div>`;
+  }).join('');
+
+  // Month list (metas mensais)
+  const meses=['jan','fev','mar','abr'];
+  document.getElementById('icp-month-list').innerHTML=meses.map(m=>{
+    const md=ICP[m];if(!md)return'';
+    const pct=pctFill(md.icp,md.meta);
+    const fc=fillColor(pct);
+    const plano=getPlano('icp_geral',m);
+    const planoAcoes=plano.acoes.filter(a=>a.trim());
+    const plines=planoAcoes.length?planoAcoes.slice(0,3).map(a=>`<div class="pline"><span class="pdot ${plano.status==='co'?'pdot-ok':plano.status==='an'?'pdot-ab':'pdot-pe'}"></span>${a.substring(0,60)}${a.length>60?'…':''}</div>`).join(''):'';
+    return`<div class="mrow">
+      <div class="mrow-top">
+        <div class="mlbl">${MES_LABELS[m]}</div>
+        <div class="minfo">
+          <div class="mdesc">Realizado: ${md.icp} pontos / Meta: ${md.meta} pontos</div>
+          <div class="prog-wrap"><div class="prog-fill" style="width:${pct}%;background:${fc}"></div></div>
+        </div>
+        <div class="mpct" style="color:${fc}">${Math.round(pct)}%</div>
+        <button class="medit" onclick="openIcpPlano('${m}')">Editar</button>
+      </div>
+      ${plines?`<div class="planos-preview"><div style="font-size:10px;color:var(--tx3);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px">Plano de Ação (${planoAcoes.length})</div>${plines}</div>`:''}
+    </div>`;
+  }).join('');
+
+  // Pilar chart
+  document.getElementById('pilar-chart-sub').textContent=pm?`${MES_FULL[pm]} → ${MES_FULL[mes]}`:'';
+  if(pilarChartInst){pilarChartInst.destroy();pilarChartInst=null;}
+  const labels=['Velocidade & Conf.','Disponib. & Cobertura','Escal. & Eficiência'];
+  const curVals=[d.velK,d.dispK,d.escK];
+  const prevVals=prev?[prev.velK,prev.dispK,prev.escK]:null;
+  const datasets=[{label:MES_FULL[mes],data:curVals,backgroundColor:'rgba(40,120,216,.28)',borderColor:'rgba(40,120,216,.8)',borderWidth:1.5,borderRadius:4}];
+  if(prevVals&&pm)datasets.unshift({label:MES_FULL[pm],data:prevVals,backgroundColor:'rgba(74,140,24,.22)',borderColor:'rgba(74,140,24,.6)',borderWidth:1.5,borderRadius:4});
+  pilarChartInst=new Chart(document.getElementById('pilarChart'),{type:'bar',data:{labels,datasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'top',labels:{font:{size:11},boxWidth:11,padding:14}}},scales:{y:{min:0,max:45,grid:{color:'rgba(0,0,0,.04)'},ticks:{color:'#a09d95',font:{size:11}}},x:{grid:{display:false},ticks:{color:'#a09d95',font:{size:11},autoSkip:false,maxRotation:0}}}}});
+
+  // ICP plano wrap
+  document.getElementById('icp-plano-wrap').innerHTML=`
+    <div style="font-size:10px;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:.08em;margin:20px 0 8px">Plano de ação — ICP ${MES_FULL[mes]}</div>
+    <div id="icp-plano-card-${mes}"></div>`;
+  renderPlanoCard('icp_geral',mes,'icp-plano-card-'+mes,{nome:'ICP Geral',pilar:'—',fator:'>=',isCritical:false,score:d.icp});
+}
+
+function openIcpPlano(mes){
+  document.getElementById('icpMonSel').value=mes;
+  renderIcpPage();
+  document.getElementById('icp-plano-wrap').scrollIntoView({behavior:'smooth'});
+}
+
+// ═══════════════════════════════════════════════════════
+// ÁREA PAGE
+// ═══════════════════════════════════════════════════════
+function renderAreaPage(area){
+  const inds=INDS.filter(i=>i.area===area);
+  const mes='abr'; // default, controlado por select interno
+  const container=document.getElementById('content-'+area);
+
+  // filter bar
+  const filterHtml=`<div class="filter-bar">
+    <div class="ftabs">
+      <button class="ft on" onclick="filterInds('${area}','todos',this)">Todos</button>
+      <button class="ft" onclick="filterInds('${area}','abaixo',this)">Abaixo da meta</button>
+      <button class="ft" onclick="filterInds('${area}','ok',this)">Na meta</button>
+    </div>
+    <div class="fr">
+      <select class="msel" id="msel-${area}" onchange="renderIndList('${area}')">
+        <option value="jan">Janeiro</option><option value="fev">Fevereiro</option>
+        <option value="mar">Março</option><option value="abr" selected>Abril</option>
+      </select>
+    </div>
+  </div>
+  <div id="ind-list-${area}"></div>`;
+  container.innerHTML=filterHtml;
+  renderIndList(area);
+}
+
+let areaFilters={};
+function filterInds(area,tipo,el){
+  areaFilters[area]=tipo;
+  document.querySelectorAll(`#content-${area} .ft`).forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  renderIndList(area);
+}
+
+function renderIndList(area){
+  const mes=document.getElementById('msel-'+area)?.value||'abr';
+  const tipo=areaFilters[area]||'todos';
+  const inds=INDS.filter(i=>i.area===area);
+  const pm=prevMes(mes);
+
+  // separar abaixo / ok
+  const below=inds.filter(i=>{const s=i.hist[mes]?.score;return s!==null&&s!==undefined&&s<100;});
+  const ok=inds.filter(i=>{const s=i.hist[mes]?.score;return s===null||s===undefined||s>=100;});
+
+  let toShow=[];
+  if(tipo==='todos')toShow=inds;
+  else if(tipo==='abaixo')toShow=below;
+  else toShow=ok;
+
+  // update badge count in sidebar
+  const cntEl=document.getElementById('cnt-'+area);
+  if(cntEl){cntEl.textContent=below.length;cntEl.classList.toggle('vis',below.length>0);}
+
+  let html='';
+  if(tipo==='todos'||tipo==='abaixo'){
+    if(below.length){
+      html+=`<div class="sec-lbl">Abaixo da meta — plano de ação obrigatório</div>`;
+      html+=below.map(i=>renderIndCard(i,mes,pm)).join('');
+    }
+  }
+  if(tipo==='todos'||tipo==='ok'){
+    if(ok.length){
+      html+=`<div class="sec-lbl">Na meta ou sem dados</div>`;
+      html+=ok.map(i=>renderIndCard(i,mes,pm)).join('');
+    }
+  }
+  if(!toShow.length)html=`<div class="badge b-n" style="font-size:13px;padding:8px 14px">Nenhum indicador para este filtro</div>`;
+  document.getElementById('ind-list-'+area).innerHTML=html;
+}
+
+function renderHistTable(ind, mesSel, meta, fatorLabel){
+  // Coleta todos os meses que têm dado registrado na planilha
+  const mesesComDado = MES_ORDER.filter(m => ind.hist[m] && (ind.hist[m].real !== '—' || ind.hist[m].score !== null));
+  if(!mesesComDado.length) return '';
+
+  const cols = mesesComDado.map(m => {
+    const h = ind.hist[m];
+    const isCur = m === mesSel;
+    return `<td style="text-align:center;padding:7px 10px;min-width:72px;${isCur?'background:var(--s2);border-radius:var(--rads);':''}">`+
+      `<div style="font-size:10px;font-weight:600;color:${isCur?'var(--tx)':'var(--tx3)'};margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em">${MES_LABELS[m]}</div>`+
+      `<div style="font-size:15px;font-weight:600;color:${isCur?'var(--tx)':'var(--tx2)'};line-height:1">${h.real}</div>`+
+    `</td>`;
+  }).join('');
+
+  // Coluna Meta
+  const metaCol = `<td style="text-align:center;padding:7px 10px;min-width:72px;border-left:1px solid var(--bd)">`+
+    `<div style="font-size:10px;font-weight:600;color:var(--tx3);margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em">Meta</div>`+
+    `<div style="font-size:15px;font-weight:600;color:var(--tx2);line-height:1;margin-bottom:4px">${meta}</div>`+
+    `<div style="font-size:10px;color:var(--tx3)">${fatorLabel}</div>`+
+  `</td>`;
+
+  return `<div style="overflow-x:auto;margin-bottom:4px"><table style="border-collapse:collapse;width:100%"><tbody><tr>${cols}${metaCol}</tr></tbody></table></div>`;
+}
+
+function renderIndCard(ind,mes,pm){
+  const cur=ind.hist[mes]||{real:'—',score:null};
+  const prev=pm?ind.hist[pm]:null;
+  const score=cur.score;
+  const isbl=score!==null&&score<100;
+  const sc_cls=isbl?'below':(score===null?'':'above');
+  const meta=getMeta(ind,mes);
+  const plano=getPlano(ind.id,mes);
+  const temPlano=plano.acoes.filter(a=>a.trim()).length>0;
+  const statusBadge=temPlano
+    ?`<span class="badge ${STATUS_C[plano.status]||'b-n'}" data-status="1">${STATUS_L[plano.status]||'Pendente'}</span>`
+    :(isbl?`<span class="badge b-cr" data-status="1">Sem Plano de Ação</span>`:'');
+  const fatorLabel=ind.fator='>='?'≥ (maior=melhor)':'≤ (menor=melhor)';
+  const pilarNames={vel:'Vel. & Conf.',disp:'Disp. & Cobertura',esc:'Escal. & Efic.'};
+
+  return`<div class="ind-card ${sc_cls}" id="card-${ind.id}-${mes}">
+    <div class="ind-head" onclick="toggleCard('${ind.id}','${mes}')">
+      <div>
+        <div class="ind-name">${ind.nome}</div>
+        <div class="ind-tags">
+          <span class="badge b-n" style="font-size:10px">${pilarNames[ind.pilar]||''}</span>
+          <span class="badge b-n" style="font-size:10px">${fatorLabel}</span>
+          ${isbl?`<span class="badge b-cr" style="font-size:10px">▼ abaixo da meta</span>`:`<span class="badge b-ok" style="font-size:10px">✓ na meta</span>`}
+        </div>
+      </div>
+      <div class="ind-right">${statusBadge}<span class="chev" id="chev-${ind.id}-${mes}">▾</span></div>
+    </div>
+    <div class="ind-body" id="body-${ind.id}-${mes}">
+      ${renderHistTable(ind, mes, meta, fatorLabel)}
+      ${isbl?`<div class="req-banner">⚠ Indicador abaixo da meta — plano de ação obrigatório</div>`:''}
+      ${temPlano?`<div class="status-row">
+        <span class="st-lbl">Status</span>
+        <div class="st-opts">
+          ${['pe','an','co','mo'].map(s=>`<button class="sopt ${plano.status===s?'s-'+s:''}" onclick="setStatus('${ind.id}','${mes}',this,'${s}')">${STATUS_L[s]}</button>`).join('')}
+        </div>
+      </div>`:''}
+      <div class="blk-t">Plano de ação ${isbl?'(obrigatório)':'(opcional)'}</div>
+      <div class="acao-wrap" id="acoes-${ind.id}-${mes}">
+        ${renderAcoes(ind.id,mes,plano.acoes)}
+      </div>
+      <button class="add-ac" onclick="addAcao('${ind.id}','${mes}')">+ adicionar ação</button>
+      <div class="meta-fields">
+        <div class="fgrp"><div class="flbl">Responsável</div><input class="finp" id="resp-${ind.id}-${mes}" value="${plano.responsavel||''}" placeholder="Nome ou cargo" onchange="saveField('${ind.id}','${mes}','responsavel',this.value)"></div>
+        <div class="fgrp"><div class="flbl">Prazo</div><input class="finp" id="prazo-${ind.id}-${mes}" value="${plano.prazo||''}" placeholder="Ex: 30/06/2026" onchange="saveField('${ind.id}','${mes}','prazo',this.value)"></div>
+      </div>
+      <div class="blk-t">Histórico de atualizações</div>
+      <div id="hist-${ind.id}-${mes}">${renderHist(plano.hist)}</div>
+      <div class="cfoot">
+        <span class="cfoot-note">Histórico salvo automaticamente ao registrar</span>
+        <button class="btn btn-dk" onclick="registrar('${ind.id}','${mes}')">Registrar atualização</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ICP plano card (reutilizável)
+function renderPlanoCard(id,mes,containerId,meta){
+  const plano=getPlano(id,mes);
+  const temPlano=plano.acoes.filter(a=>a.trim()).length>0;
+  const isbl=meta.isCritical||false;
+  document.getElementById(containerId).innerHTML=`
+    <div class="ind-card ${isbl?'below':''}" id="card-${id}-${mes}">
+      <div class="ind-head" onclick="toggleCard('${id}','${mes}')">
+        <div><div class="ind-name">${meta.nome} — ${MES_FULL[mes]}</div>
+          <div class="ind-tags">${temPlano?`<span class="badge ${STATUS_C[plano.status]||'b-n'}">${STATUS_L[plano.status]||'Pendente'}</span>`:''}</div>
+        </div>
+        <span class="chev" id="chev-${id}-${mes}">▾</span>
+      </div>
+      <div class="ind-body" id="body-${id}-${mes}">
+        ${temPlano?`<div class="status-row"><span class="st-lbl">Status</span>
+          <div class="st-opts">${['pe','an','co','mo'].map(s=>`<button class="sopt ${plano.status===s?'s-'+s:''}" onclick="setStatus('${id}','${mes}',this,'${s}')">${STATUS_L[s]}</button>`).join('')}</div>
+        </div>`:''}
+        <div class="blk-t">Plano de ação</div>
+        <div class="acao-wrap" id="acoes-${id}-${mes}">${renderAcoes(id,mes,plano.acoes)}</div>
+        <button class="add-ac" onclick="addAcao('${id}','${mes}')">+ adicionar ação</button>
+        <div class="meta-fields">
+          <div class="fgrp"><div class="flbl">Responsável</div><input class="finp" id="resp-${id}-${mes}" value="${plano.responsavel||''}" placeholder="Nome ou cargo" onchange="saveField('${id}','${mes}','responsavel',this.value)"></div>
+          <div class="fgrp"><div class="flbl">Prazo</div><input class="finp" id="prazo-${id}-${mes}" value="${plano.prazo||''}" placeholder="Ex: 31/05/2026" onchange="saveField('${id}','${mes}','prazo',this.value)"></div>
+        </div>
+        <div class="blk-t">Histórico</div>
+        <div id="hist-${id}-${mes}">${renderHist(plano.hist)}</div>
+        <div class="cfoot">
+          <span class="cfoot-note">Plano ICP — visão executiva</span>
+          <button class="btn btn-dk" onclick="registrar('${id}','${mes}')">Registrar atualização</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function openAreaPlano(area,mes){
+  nav('icp',document.querySelector('.sbi.on')||document.querySelector('.sbi'));
+  // switch to area page
+  nav(area,document.getElementById('nb-'+area));
+  setTimeout(()=>{
+    document.getElementById('msel-'+area).value=mes;
+    renderIndList(area);
+    document.getElementById('area-months-'+area).scrollIntoView({behavior:'smooth'});
+  },100);
+}
+
+// ═══════════════════════════════════════════════════════
+// ACTIONS
+// ═══════════════════════════════════════════════════════
+function toggleCard(id,mes){
+  const body=document.getElementById('body-'+id+'-'+mes);
+  const chev=document.getElementById('chev-'+id+'-'+mes);
+  if(!body)return;
+  const open=body.classList.toggle('open');
+  if(chev)chev.classList.toggle('open',open);
+}
+
+function renderAcoes(id,mes,acoes){
+  if(!acoes||!acoes.length)return'';
+  return acoes.map((a,i)=>`<div class="acao-item" id="ai-${id}-${mes}-${i}">
+    <span class="acao-n">${i+1}.</span>
+    <textarea class="acao-ta" rows="2" onchange="updateAcao('${id}','${mes}',${i},this.value)">${a}</textarea>
+    <button class="acao-del" onclick="removeAcao('${id}','${mes}',${i})">×</button>
+  </div>`).join('');
+}
+
+function addAcao(id,mes){
+  const p=getPlano(id,mes);
+  p.acoes.push('');
+  savePlano(id,mes,p);
+  const wrap=document.getElementById('acoes-'+id+'-'+mes);
+  if(wrap){wrap.innerHTML=renderAcoes(id,mes,p.acoes);const ta=wrap.lastElementChild?.querySelector('.acao-ta');if(ta){ta.focus();ta.select();}}
+  refreshStatusRow(id,mes,p);
+  toast('Ação adicionada');
+}
+
+function removeAcao(id,mes,idx){
+  const p=getPlano(id,mes);
+  p.acoes.splice(idx,1);
+  savePlano(id,mes,p);
+  const wrap=document.getElementById('acoes-'+id+'-'+mes);
+  if(wrap)wrap.innerHTML=renderAcoes(id,mes,p.acoes);
+  refreshStatusRow(id,mes,p);
+  toast('Ação removida');
+}
+
+function updateAcao(id,mes,idx,val){
+  const p=getPlano(id,mes);
+  p.acoes[idx]=val;
+  // ao preencher a primeira ação, define status automaticamente como Em andamento
+  const temPlanoAntes=p.acoes.filter((a,i)=>i!==idx&&a.trim()).length>0;
+  if(!temPlanoAntes && val.trim() && p.status==='pe'){
+    p.status='an';
+  }
+  savePlano(id,mes,p);
+  refreshStatusRow(id,mes,p);
+}
+
+function refreshStatusRow(id,mes,p){
+  const temPlano=p.acoes.filter(a=>a.trim()).length>0;
+  const card=document.getElementById('card-'+id+'-'+mes);
+  if(!card)return;
+  const isbl=card.classList.contains('below');
+  // remove banner vermelho quando plano preenchido
+  if(temPlano){const banner=card.querySelector('.req-banner');if(banner)banner.remove();}
+  // atualiza badge no ind-right
+  const indRight=card.querySelector('.ind-right');
+  if(indRight){
+    const existing=indRight.querySelector('.badge[data-status]');
+    if(existing)existing.remove();
+    const b=document.createElement('span');
+    b.setAttribute('data-status','1');
+    if(temPlano){
+      b.className='badge '+(STATUS_C[p.status]||'b-n');
+      b.textContent=STATUS_L[p.status]||'Pendente';
+      indRight.prepend(b);
+    } else if(isbl){
+      b.className='badge b-cr';
+      b.textContent='Sem Plano de Ação';
+      indRight.prepend(b);
+    }
+  }
+  // atualiza status-row no body
+  const body=document.getElementById('body-'+id+'-'+mes);
+  if(!body)return;
+  let sr=body.querySelector('.status-row');
+  if(temPlano&&!sr){
+    const blkT=body.querySelector('.blk-t');
+    const div=document.createElement('div');
+    div.className='status-row';
+    div.innerHTML=`<span class="st-lbl">Status</span><div class="st-opts">${['pe','an','co','mo'].map(s=>`<button class="sopt ${p.status===s?'s-'+s:''}" onclick="setStatus('${id}','${mes}',this,'${s}')">${STATUS_L[s]}</button>`).join('')}</div>`;
+    body.insertBefore(div,blkT);
+  } else if(!temPlano&&sr){
+    sr.remove();
+  }
+}
+
+function setStatus(id,mes,el,s){
+  const p=getPlano(id,mes);p.status=s;savePlano(id,mes,p);
+  const card=document.getElementById('card-'+id+'-'+mes);
+  if(card){
+    card.querySelectorAll('.sopt').forEach(b=>{b.className='sopt';const bs=b.getAttribute('onclick').match(/'(\w+)'\)$/)[1];if(bs===s)b.classList.add('s-'+s);});
+    const badge=card.querySelector('.ind-right .badge, .ind-tags .badge:first-child');
+    if(badge){badge.className='badge '+(STATUS_C[s]||'b-n');badge.textContent=STATUS_L[s];}
+  }
+  toast('Status: '+STATUS_L[s]);
+}
+
+function saveField(id,mes,field,val){
+  const p=getPlano(id,mes);p[field]=val;savePlano(id,mes,p);
+}
+
+function renderHist(hist){
+  if(!hist||!hist.length)return`<div class="hist-empty">Nenhuma atualização registrada ainda.</div>`;
+  return hist.slice().reverse().map(h=>`<div class="hist-entry"><span class="hist-time">${h.dt}</span><span class="hist-text">${h.txt}</span></div>`).join('');
+}
+
+function registrar(id,mes){
+  const p=getPlano(id,mes);
+  const resp=document.getElementById('resp-'+id+'-'+mes)?.value||'';
+  const prazo=document.getElementById('prazo-'+id+'-'+mes)?.value||'';
+  const dt=new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  const txt=`Status: ${STATUS_L[p.status]||'Pendente'}${resp?' · Resp: '+resp:''}${prazo?' · Prazo: '+prazo:''}${p.acoes.length?' · '+p.acoes.length+' ação(ões)':''}`;
+  if(!p.hist)p.hist=[];
+  p.hist.push({dt,txt});
+  savePlano(id,mes,p);
+  const histEl=document.getElementById('hist-'+id+'-'+mes);
+  if(histEl)histEl.innerHTML=renderHist(p.hist);
+  toast('Atualização registrada!');
+  // refresh month list se for icp
+  if(id==='icp_geral'||id.startsWith('area_'))renderIcpPage();
+}
+
+// ═══════════════════════════════════════════════════════
+// CHARTS
+// ═══════════════════════════════════════════════════════
+function buildIcpChart(){
+  if(icpChartInst){icpChartInst.destroy();}
+  icpChartInst=new Chart(document.getElementById('icpChart'),{
+    type:'line',
+    data:{labels:['Jan','Fev','Mar','Abr'],
+      datasets:[
+        {label:'ICP (col K)',data:[65,77,75,72],borderColor:'#2878d8',backgroundColor:'rgba(40,120,216,.07)',borderWidth:2.5,pointBackgroundColor:'#2878d8',pointRadius:5,tension:.35,fill:true},
+        {label:'Meta 1ºTri',data:[70,70,70,null],borderColor:'#d83030',borderWidth:1.5,borderDash:[5,4],pointRadius:0,fill:false,tension:0},
+        {label:'Meta 2ºTri',data:[null,null,70,75],borderColor:'#e87000',borderWidth:1.5,borderDash:[5,4],pointRadius:0,fill:false,tension:0}
+      ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${c.parsed.y}`}}},
+      scales:{y:{min:55,max:90,grid:{color:'rgba(0,0,0,.04)'},ticks:{color:'#a09d95',font:{size:11}}},x:{grid:{color:'rgba(0,0,0,.04)'},ticks:{color:'#a09d95',font:{size:11},autoSkip:false}}}}
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+// update sidebar counters on load
+function updateCounters(){
+  ['hub','estoques','full','supr','tec'].forEach(area=>{
+    const mes='abr';
+    const inds=INDS.filter(i=>i.area===area);
+    const cnt=inds.filter(i=>{const s=i.hist[mes]?.score;return s!==null&&s!==undefined&&s<100;}).length;
+    const el=document.getElementById('cnt-'+area);
+    if(el){el.textContent=cnt;el.classList.toggle('vis',cnt>0);}
+  });
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  buildIcpChart();
+  renderIcpPage();
+  updateCounters();
+});
+</script>
+</body>
+</html>
